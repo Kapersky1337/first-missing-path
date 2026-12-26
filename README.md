@@ -6,6 +6,10 @@
 
 A product of overlapping four-site evolutions undercounts the leading amplitude for an electron to cross three bonds by one quarter. A rotation of the two endpoints repairs that coefficient. The rotation angle for uniform hopping is independent of the on-site interaction. The corrected step has fourth-order accuracy in time. The note derives the coefficient for arbitrary even cut spacing and gives a local observable error bound for the uncorrected formula.
 
+## Extension to a magnetic field
+
+[When magnetic flux cancels a time-step error](driven/README.md) gives the general double commutator, a six-site ring test, a driven ladder in two gauges and a recursive construction for a square lattice. The full-sector ring calculation and its limits are separate from the chain benchmark.
+
 ## Measurements
 
 At step 0.1 the corrected blocks lowered maximum imbalance error at **every one of the 21 integer interaction strengths** compared with all four alternatives in [the sweep](long.csv). Each maximum uses 501 observations from time 0 to 50. The median reduction relative to the stronger dimer Suzuki control was **9.28-fold** across couplings. At U = 15 the change was **21.31-fold**, with 17.7% more stored sparse entries applied. The width increases from two sites to four.
