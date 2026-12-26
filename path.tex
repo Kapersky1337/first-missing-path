@@ -1,0 +1,236 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=.87in,top=.90in,bottom=.87in,headheight=16pt]{geometry}
+\usepackage{amsmath,amssymb,booktabs,array,xcolor,fancyhdr,fontspec,graphicx}
+\usepackage[colorlinks=true]{hyperref}
+\setmainfont{Georgia}
+\setsansfont{Arial}
+\definecolor{ink}{HTML}{15303C}
+\definecolor{teal}{HTML}{00685B}
+\hypersetup{urlcolor=teal,linkcolor=teal,pdftitle={The first missing path},pdfauthor={Zeel Patel}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\color{teal}\sffamily\footnotesize\bfseries FERMI-HUBBARD DYNAMICS\qquad /\qquad TECHNICAL NOTE}
+\fancyhead[R]{\sffamily\footnotesize Zeel Patel\qquad 26 December 2026}
+\fancyfoot[L]{\footnotesize\sffamily The first missing path\qquad /\qquad Unreviewed}
+\fancyfoot[R]{\sffamily\footnotesize \thepage\quad /\quad 4}
+\color{ink}\setlength{\parskip}{5pt}\setlength{\parindent}{0pt}
+\setlength{\abovedisplayskip}{5pt}\setlength{\belowdisplayskip}{5pt}
+\newcommand{\titletext}[1]{{\fontsize{23pt}{27pt}\selectfont #1\par}\vspace{1pt}}
+\newcommand{\sub}[1]{\par\vspace{3pt}{\sffamily\large\bfseries\color{teal}#1}\par}
+\newcommand{\tagline}[1]{{\color{teal}\sffamily\bfseries #1}}
+\newcommand{\ee}{\mathrm{e}}
+\newcommand{\ii}{\mathrm{i}}
+\begin{document}
+\titletext{The first missing path}
+\tagline{A fourth-order time step for an interacting fermion chain}
+
+An electron can cross three bonds in succession. One way to improve a simulation
+is to calculate precisely how much of this path a product of small blocks misses.
+For the four-site blocks below the answer is one quarter of its leading amplitude.
+A rotation between the two endpoints cancels that error. Its angle is independent
+of the on-site repulsion.
+
+\sub{A four-site recipe}
+Take an open chain, number sites from zero and set $\hbar=1$. Let
+\[
+ H=D+\sum_{j=0}^{L-2}T_j,\quad
+ D=\sum_j U_j n_{j\uparrow}n_{j\downarrow},\qquad
+ T_j=-J\sum_\sigma(c^\dagger_{j+1,\sigma}c_{j,\sigma}+\mathrm{h.c.}).
+\]
+Edge $j$ joins sites $j$ and $j+1$. Form Hamiltonians $A,B,C$ by keeping the full
+$D$ and deleting the indicated edges. Every surviving component has at most
+four sites. The drawing shows the first nine sites of a longer chain.
+
+\includegraphics[width=\linewidth]{cuts.pdf}
+
+Write $X(t)=\exp(-\ii t X)$ for a Hamiltonian $X$. One uncorrected time step is
+\[
+ S_2(h)=A(h/2)\,C(-h/2)\,B(h)\,C(-h/2)\,A(h/2).
+\]
+Apply a half correction on each side. Sum over valid even $j$ and both spins,
+\[
+ K=\sum_{j,\sigma}(c^\dagger_{j+3,\sigma}c_{j,\sigma}+\mathrm{h.c.}),\qquad
+ \boxed{\ \widetilde S_2(h)=\ee^{-\ii(Jh)^3K/48}\,S_2(h)\,\ee^{-\ii(Jh)^3K/48}\ }.
+\]
+The endpoint pairs share no fermion modes. In a spin-ordered occupation basis,
+each hop includes the parity of the intervening orbitals of that spin.
+The subscript denotes cut spacing. The corrected step has time order four.
+
+\sub{One result to reproduce}
+At $U/J=15$ and $Jh=0.1$, the maximum density-imbalance error over 501 samples
+of an 11-site quench fell from $5.203\times10^{-5}$ to $1.703\times10^{-6}$ on adding
+the correction. It used 13.3\% more sparse entries in this implementation.
+Across all 21 integer couplings from 0 through 20, the corrected
+method had lower maximum imbalance error than both fourth-order controls
+on page 4. Against the stronger dimer control, the median reduction was
+$9.28$-fold at $17.7\%$ more sparse entries for the $U/J=15$ run.
+
+\newpage
+\titletext{Why the angle is fixed}
+Let $r\ge1$ be an integer. Delete edges congruent to $0$ modulo $2r$ for $A$,
+to $r$ for $B$, and both for $C$. Define $S_r$ by the same five factors.
+Allow any real on-site diagonal terms and spin-preserving complex hopping
+$t_{j\sigma}$ from $j$ to $j+1$, with the conjugate on the reverse hop.
+Every block contains at most $2r$ sites.
+
+\sub{1 \quad Which terms can be wrong?}
+Give each edge its own real multiplier. The propagators are analytic in these
+variables on a finite chain. To extract a coefficient, turn off every edge
+absent from its monomial. If no surviving connected component contains both
+kinds of deleted edge, each component has $A=C$ or $B=C$. The adjacent inverse
+factors then cancel exactly. Distinct components commute. This remains true
+after any number of steps.
+
+Hence every nonzero error term needs at least $m=r+1$ distinct consecutive
+edges. A term of time degree $m$ uses each of them once with no on-site term.
+At this order we can therefore set $D=0$. Products of number-conserving free
+propagators act by exterior powers of the one-particle matrix. If two such
+matrices first differ at degree $m$, multilinearity gives their many-body
+difference at that degree by inserting the one-particle difference in one
+slot at a time. This is the usual quadratic second quantization.
+
+\sub{2 \quad How much amplitude is missing?}
+Take a shortest path whose first edge belongs only to $B$ and last only to $A$.
+Read the product from right to left in units of $h$. The first hop occurs
+at $s\in[0,1]$ in $B$. The last occurs at $u\in[1/2,1]$ in the final $A$.
+All intermediate edges belong to every layer. Between the two hops their
+signed duration is $(1-s)-1/2+(u-1/2)=u-s$. Their ordered integral is thus
+$(u-s)^{m-2}/(m-2)!$, including when this duration is negative.
+After removing the hopping product and $(-\ii h)^m$, the coefficient is
+\[
+ \int_{1/2}^1\!du\int_0^1\!ds\,\frac{(u-s)^{m-2}}{(m-2)!}
+ =\frac{1-2^{-m}+(-1/2)^m}{m!},
+ \qquad\text{versus}\qquad \frac{1}{m!}\ \text{exactly}.
+\]
+Reversing the path reverses the layer order, unchanged by symmetry.
+
+\sub{3 \quad Cancel the leading term}
+For even $r$ the missed fraction is $2^{-r}$. Define
+\[
+ F=\sum_{\substack{j=0,r,2r,\ldots\\j+m<L}}\sum_\sigma
+ \left[\left(\prod_{k=j}^{j+m-1}t_{k\sigma}\right)c^\dagger_{j+m,\sigma}c_{j,\sigma}
+ +\mathrm{h.c.}\right],\qquad G=\frac{2^{-r}(-\ii)^m}{m!}F .
+\]
+The exact step minus $S_r$ equals $h^m G+O(h^{m+1})$. Sandwiching $S_r$
+between $\exp(h^mG/2)$ factors cancels it. Time reversal makes the logarithm
+odd near zero, so the next possible local error is $O(h^{m+2})$.
+Telescoping at fixed time gives order $r+2$. For odd $r$ the displayed
+integral is exact at degree $m$, giving order at least $r+1$ without correction.
+
+For even $r\ge 2$, left endpoints are $0$ modulo $r$ and right endpoints
+are $1$ modulo $r$. Thus the correction pairs are disjoint in mode space.
+Their span of $r+2$ sites fits within the existing $2r$-site block width.
+Overlapping parity strings still matter in a qubit compilation.
+
+\newpage
+\titletext{Which measurements benefit?}
+\sub{An extra cancellation for occupations}
+Start in any occupation basis state or an incoherent mixture of them.
+Take a diagonal observable $M$. Expand the expectation at fixed $h$ and step
+count in a common hopping multiplier $\lambda$. Every contributing path
+goes from an occupation configuration back to itself through $M$. Each
+cut of an open chain must therefore be crossed an even number of times.
+The connected-component argument on page 2 still applies. At least $r+1$
+distinct edges must occur in the error, each at least twice. Thus
+\[
+ \langle M\rangle_{S_r}-\langle M\rangle_{\rm exact}
+ =O(\lambda^{2r+2}).
+\]
+The correction preserves this property. Each endpoint hop carries one factor
+of every crossed edge, and it vanishes if any such edge is missing.
+This hopping expansion holds at fixed time. Time order is unchanged.
+Initial coherences or an off-diagonal measurement can remove the cancellation.
+
+\sub{A finite bound independent of repulsion}
+For the uncorrected product take $M$ supported on $s$ consecutive sites,
+$g=\max_j\|T_j\|$, $t=nh\ge0$, and $p=r+1$. Use any initial state.
+For the diagonal setting above take $p=2r+2$ instead. Then
+\[
+ |\langle M\rangle_{S_r^n}-\langle M\rangle_{\rm exact}|
+ \le \|M\|\min\!\left\{2,\ (1+3^p){s+p\choose p}(2gt)^p\right\}.
+\]
+Remove all on-site propagation in the interaction picture. Conjugation by
+site phases preserves support and norm. The exact and split evolutions
+have the same net on-site phase. Their total absolute layer durations are
+$t$ and $3t$. In the iterated Heisenberg integral the first $p-1$ orders
+cancel. In the remainder at depth $p$, the unexpanded outer conjugation is
+unitary. At commutator $k$ there are at most $s+k$ eligible edges because
+disjoint even hopping terms commute with the current operator and the
+support interval grows by at most one site per hop. Each commutator costs at
+most $2g$. Multiplying these bounds by the ordered volume $T^p/p!$ at each
+duration $T$ proves the claim. It can be vacuous at long times.
+
+\sub{Checks that could falsify the argument}
+On short chains with inhomogeneous potentials, repulsions and complex hoppings,
+\texttt{orders.py} measures the largest entrywise one-step amplitude error.
+The final halving exponents for the corrected steps at $r=2,4,6$ are
+$4.996,\ 6.970,\ 8.903$ against predicted powers $5,7,9$.
+In a separate three-step test, halving the hopping at $r=1,2,3$ gives
+$3.912,\ 5.946,\ 7.947$ for the largest transition-probability error of the
+uncorrected steps. Predictions are $4,6,8$.
+
+For $r=1$ each half-layer solves isolated dimers including the full on-site
+interaction. The inverse phases fold into the central two-site gates.
+At $U/J=15$ and $Jh=0.05$, this cut the 11-site maximum imbalance error from
+$0.03885$ for incidence-weighted bond splitting to $0.000939$, with the
+same two-site gate count and a phase on an uncovered site.
+
+An independent check used all 400 occupation inputs with three up and
+three down electrons on six sites. At $U/J=15$, $Jh=0.05$, $Jt=50$, the
+dimer step reduced full-state infidelity against the weighted split on
+all 400 inputs. Across five nonzero couplings and six times it lost 330 of
+12,000 comparisons. The complete grid is in the accompanying data.
+
+\newpage
+\titletext{A comparison at fixed step size}
+The open chain in \href{https://arxiv.org/abs/2606.10773v1}{Schroedter, Bonitz and Joost, Fig.\ 2 (v1)}
+starts with sites $2,5,8$ empty (zero-based) and eight doubly occupied.
+$I$ is the mean electron density on the initially filled group minus the
+mean on the initially empty group. $C$ sums the within-site covariance
+of up and down occupations. The reference uses unsplit sparse exponential
+action in the three-hole sector per spin. All time traces here are computed.
+
+\includegraphics[width=\linewidth]{comparison.pdf}
+
+{\small\tagline{Maximum absolute error in $I$}\quad $Jh=0.1$, $Jt=0,0.1,\ldots,50$.
+Lines join sampled couplings. The vertical scale is logarithmic.}
+
+\begin{center}
+\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+$U/J=15$ & Max $|\Delta I|$ & Max $|\Delta C|$ & Entries ($10^9$) & CPU (s)\\
+\midrule
+Three-term Suzuki 4 & $1.031\times 10^{-2}$ & $4.444\times 10^{-3}$ & 2.315 & 3.03\\
+Dimer Suzuki 4 & $3.628\times 10^{-5}$ & $2.096\times 10^{-5}$ & 1.626 & 2.14\\
+Overlap $B(h)C(-h)A(h)$ & $1.983\times 10^{-4}$ & $2.466\times 10^{-4}$ & 1.085 & 1.11\\
+Symmetric $S_2$ & $5.203\times 10^{-5}$ & $4.732\times 10^{-5}$ & 1.689 & 1.78\\
+Corrected $\widetilde S_2$ & $1.703\times 10^{-6}$ & $4.343\times 10^{-6}$ & 1.914 & 1.94\\
+\bottomrule
+\end{tabular*}
+\end{center}
+
+{\small Entries count stored sparse matrix elements applied, including phases.
+One Apple M1 Pro CPU thread, one run, setup excluded (0.03 to 0.07 s).
+The corrected step uses wider blocks than either Suzuki comparison.
+The timings do not predict quantum circuit depth or tensor-network performance.}
+
+\sub{Comparators and limits}
+{\small The three-term baseline composes even hopping, odd hopping and the
+on-site term in that order following
+\href{https://arxiv.org/abs/2306.10603}{Schubert and Mendl, Eqs.\ 40 and 41}.
+The stronger dimer comparison applies the same five-stage Suzuki recursion
+to $S_1$ with the opposite cut orientation.
+Both use $p=1/(4-4^{1/3})$ and multipliers $(p,p,1-4p,p,p)$.
+The underlying overlap principle appears in
+\href{https://arxiv.org/abs/1801.03922}{Haah et al., Lemma 6}.
+The symmetric step also follows from
+\href{https://doi.org/10.1088/0305-4470/23/24/019}{Huyghebaert and De Raedt}
+splitting in the interaction picture of $C$.
+The specific result here is the endpoint coefficient and its cancellation.
+
+These finite-chain tests use no state truncation. They establish neither
+a universal advantage nor a claim of priority. The quench motivated method
+development. Ratios depend on coupling and observable. At $U=0$ the two
+Suzuki curves agree to numerical precision. Full traces, alternative splits,
+timing data and adverse cases accompany the note.}
+\end{document}

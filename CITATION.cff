@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "Please cite this unreviewed technical note when using the analysis or benchmark."
+title: "The first missing path"
+authors:
+  - family-names: Patel
+    given-names: Zeel
+version: "1.0"
+type: software
+repository-code: https://github.com/Kapersky1337/first-missing-path
+url: https://github.com/Kapersky1337/first-missing-path
